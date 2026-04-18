@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>النجار المفكر</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f1f5f9; /* slate-100 background */
+            color: #1e293b; /* slate-800 */
+        }
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            font-weight: 700;
+            color: white;
+            background-color: #2563eb;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease-in-out;
+            border: none;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-2px);
+        }
+        .btn:focus {
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.5);
+        }
+        .btn:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .card {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease-in-out;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+            transform: translateY(-4px);
+        }
+        .loader {
+            border: 5px solid #e2e8f0; /* slate-200 */
+            border-top: 5px solid #3b82f6; /* blue-500 */
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* AI response styling */
+        .ai-response {
+            color: #e0e7ff;
+        }
+        .ai-response strong { color: #a5b4fc; }
+        .ai-response ul { list-style-type: disc; list-style-position: inside; margin-bottom: 0.75rem; padding-right: 1rem; }
+        .ai-response li { margin-bottom: 0.25rem; }
+        .ai-response code { background-color: #3730a3; color: #c7d2fe; padding: 0.25rem; border-radius: 0.25rem; font-size: 0.875rem; font-family: monospace; }
+        .ai-response pre { background-color: rgba(15, 23, 42, 0.5); padding: 1rem; border-radius: 0.5rem; overflow-x: auto; }
+        .ai-response pre code { background-color: transparent; padding: 0; }
+
+
+        /* Certificate styles */
+        .certificate {
+            border: 1px solid #c7d2fe; /* Light blue border */
+            padding: 2.5rem;
+            background-color: #f0f4ff; /* Very light blue background */
+            background-image:
+                radial-gradient(circle at 1% 1%, rgba(224, 231, 255, 1) 0%, transparent 50%),
+                radial-gradient(circle at 99% 99%, rgba(224, 231, 255, 1) 0%, transparent 50%);
+            width: 100%;
+            max-width: 800px;
+            position: relative;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+        .certificate::before, .certificate::after {
+            content: '';
+            position: absolute;
+            width: 98%;
+            height: 96%;
+            left: 1%;
+            top: 2%;
+            border: 2px solid #a5b4fc; /* Main decorative border */
+            border-radius: 0.25rem;
+        }
+        .certificate-achievement {
+             border-color: #fcd34d; /* Light gold border */
+             background-color: #fffbeb; /* Very light yellow */
+             background-image:
+                radial-gradient(circle at 1% 1%, rgba(254, 249, 195, 1) 0%, transparent 50%),
+                radial-gradient(circle at 99% 99%, rgba(254, 249, 195, 1) 0%, transparent 50%);
+        }
+        .certificate-achievement::before, .certificate-achievement::after {
+            border-color: #f59e0b; /* Amber/gold */
+        }
+
+        /* Modal styles */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            z-index: 50;
+            display: none; /* Initially hidden */
+            animation: fadeInModal 0.3s ease-out;
+        }
+        @keyframes fadeInModal {
+             from { opacity: 0; }
+             to { opacity: 1; }
+        }
+        .modal-overlay > div {
+             animation: scaleInModal 0.3s ease-out;
+        }
+        @keyframes scaleInModal {
+             from { opacity: 0; transform: scale(0.9); }
+             to { opacity: 1; transform: scale(1); }
+        }
+        
+        /* Bottom Navigation Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 40;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background-color: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 0.5rem;
+            border-top: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 -1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+        
+        .tab-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.75rem;
+            color: #475569;
+            transition: all 0.2s ease-in-out;
+            background-color: transparent;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+        }
+        .tab-btn > span {
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .active-tab {
+            color: white;
+            background-color: #2563eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            transform: scale(1.05);
+        }
+        .active-tab:hover {
+            background-color: #2563eb;
+        }
+        .tab-content {
+            display: none; /* Hidden by default */
+        }
+
+        .prose {
+            line-height: 1.75;
+        }
+        .prose ul {
+            list-style-type: disc;
+            padding-right: 2rem;
+        }
+        .selected-option {
+            background-color: #bfdbfe;
+            --tw-ring-color: #3b82f6;
+            box-shadow: 0 0 0 2px var(--tw-ring-color);
+            border-color: #3b82f6;
+        }
+    </style>
+    <script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://esm.sh/@google/genai",
+    "marked": "https://esm.sh/marked"
+  }
+}
+</script>
+</head>
+<body class="antialiased">
+
+    <!-- Screen 1: Intro -->
+    <div id="intro-screen" class="screen min-h-screen w-full flex-col justify-center items-center bg-blue-700 text-white text-center p-4">
+        <h1 class="text-4xl md:text-5xl font-black">محمود مصطفي النجار</h1>
+        <p class="text-xl md:text-2xl mt-2">تصميم يوسف السباعي</p>
+        <div class="mt-8">
+            <div id="countdown-timer" class="text-6xl font-black mt-2"></div>
+        </div>
+    </div>
+
+    <!-- Screen 2: Welcome/Login -->
+    <div id="welcome-screen" class="screen min-h-screen w-full flex-col justify-center items-center p-4 text-center">
+        <div class="max-w-md w-full">
+            <h1 class="text-4xl md:text-5xl font-black mb-4 text-slate-800">أهلاً بك في تطبيق</h1>
+            <h2 class="text-5xl md:text-6xl font-black text-blue-600 mb-8">النجار المفكر</h2>
+
+            <form id="name-input-form" class="mt-6">
+                <label for="name-input" class="text-xl font-bold mb-4 block text-slate-700">الرجاء إدخال اسمك للبدء</label>
+                <input id="name-input" type="text" placeholder="اكتب اسمك هنا..." class="w-full px-4 py-3 border-2 border-slate-200 rounded-full focus:ring-blue-500 focus:border-blue-500 text-center text-lg" required>
+                <button type="submit" class="btn w-full mt-3">التالي</button>
+            </form>
+
+            <button id="recover-account-btn" class="text-slate-500 hover:text-blue-600 transition block mx-auto mt-6">استرجاع الحساب</button>
+        </div>
+    </div>
+    
+    <!-- Screen 3: Grade Selection -->
+    <div id="grade-selection-screen" class="screen min-h-screen w-full flex-col justify-center items-center p-4 text-center">
+        <h2 class="text-3xl font-bold mb-8 text-slate-800">اختر صفك الدراسي</h2>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-3xl w-full">
+            <button class="grade-btn card text-blue-800" data-grade="الصف الرابع الابتدائي">الصف الرابع الابتدائي</button>
+            <button class="grade-btn card text-blue-800" data-grade="الصف الخامس الابتدائي">الصف الخامس الابتدائي</button>
+            <button class="grade-btn card text-blue-800" data-grade="الصف السادس الابتدائي">الصف السادس الابتدائي</button>
+            <button class="grade-btn card text-blue-800" data-grade="الصف الأول الإعدادي">الأول الإعدادي</button>
+            <button class="grade-btn card text-blue-800" data-grade="الصف الثاني الإعدادي">الثاني الإعدادي</button>
+            <button class="grade-btn card text-blue-800" data-grade="الصف الثالث الإعدادي">الثالث الإعدادي</button>
+            <button class="grade-btn card text-blue-800" data-grade="الصف الأول الثانوي">الأول الثانوي</button>
+            <button class="grade-btn card text-blue-800" data-grade="الصف الثاني الثانوي">الثاني الثانوي</button>
+            <button class="grade-btn card text-blue-800" data-grade="الصف الثالث الثانوي">الثالث الثانوي</button>
+        </div>
+    </div>
+    
+    <!-- Screen 4: Main App -->
+    <div id="main-app-screen" class="screen min-h-screen w-full flex-col p-4 md:p-6 max-w-7xl mx-auto relative pb-24">
+
+        <!-- Header -->
+        <header class="flex flex-col sm:flex-row justify-between items-center mb-6 pb-4 border-b border-slate-200 gap-4">
+            <div>
+                 <h1 class="text-3xl font-bold text-blue-800">أهلاً بك، <span id="student-name"></span>!</h1>
+                 <p class="text-base text-slate-500">لنجعل تعلم اللغة العربية ممتعًا.</p>
+            </div>
+            <div class="bg-blue-100 text-blue-700 font-bold px-4 py-2 rounded-full text-lg">
+                <span id="student-grade"></span>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="flex-grow">
+            <!-- AI Help Section -->
+            <div id="ai-section" class="tab-content" role="tabpanel">
+                <form id="question-form" class="relative">
+                    <textarea id="question-input" class="w-full p-4 pr-12 pb-16 border-2 border-slate-300 bg-white text-slate-800 placeholder-slate-400 rounded-2xl focus:ring-blue-500 focus:border-blue-500 transition shadow-sm" rows="4" placeholder="اكتب سؤالك هنا لمساعدك الذكي..."></textarea>
+                    <div class="absolute bottom-4 left-4 flex items-center gap-2">
+                         <button type="submit" class="btn !px-5 !py-2.5" aria-label="أرسل سؤالك">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 transform rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                        </button>
+                        <button id="camera-btn" type="button" class="btn !bg-slate-700 hover:!bg-slate-800 !px-5 !py-2.5" aria-label="التقط صورة للسؤال">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        </button>
+                    </div>
+                    <div class="absolute bottom-4 right-4">
+                        <button id="beauty-of-speech-btn" type="button" class="text-sm font-semibold text-blue-600 hover:underline">ما هي مظاهر الجمال؟</button>
+                    </div>
+                </form>
+
+                 <div id="ai-result" class="mt-4 hidden">
+                    <div id="loader" class="flex justify-center items-center py-8" style="display: none;"><div class="loader"></div></div>
+                    <div id="response-content" class="p-6 bg-slate-800 text-slate-100 rounded-2xl shadow-inner prose prose-invert max-w-none ai-response"></div>
+                    <div id="response-actions" class="mt-3 flex flex-wrap gap-2 hidden">
+                        <button id="read-response-btn" class="btn !bg-green-600 hover:!bg-green-700 !text-sm !px-3 !py-1.5">اقرأ الإجابة</button>
+                        <button id="copy-btn" class="btn !bg-slate-600 hover:!bg-slate-700 !text-sm !px-3 !py-1.5">نسخ</button>
+                        <button id="share-btn" class="btn !bg-slate-600 hover:!bg-slate-700 !text-sm !px-3 !py-1.5">مشاركة</button>
+                        <button id="download-response-btn" class="btn !bg-slate-600 hover:!bg-slate-700 !text-sm !px-3 !py-1.5">تحميل</button>
+                        <button id="regenerate-btn" class="btn !bg-blue-600 hover:!bg-blue-700 !text-sm !px-3 !py-1.5">إعادة إنشاء</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prompt Generator Section -->
+            <div id="prompt-generator-section" class="tab-content" role="tabpanel">
+                <div class="card max-w-2xl mx-auto">
+                    <h2 class="text-2xl font-bold mb-2 text-center text-blue-800">مولد الأسئلة الذكي</h2>
+                    <p class="text-slate-600 text-center mb-6">أدخل موضوعًا أو اسم درس، وسأقترح عليك سؤالاً ذكيًا لطرحه على المساعد.</p>
+                    <form id="prompt-generator-form">
+                        <textarea id="prompt-topic-input" class="w-full p-3 border-2 border-slate-200 rounded-lg focus:ring-blue-500 focus:border-blue-500" rows="3" placeholder="مثال: درس كن جميلًا، التشبيه، المنادى المضاف..."></textarea>
+                        <button id="generate-prompt-btn" type="submit" class="btn w-full mt-3">
+                            <span class="btn-text">اقترح سؤالاً</span>
+                            <span class="loader" style="display: none; width: 20px; height: 20px; border-width: 3px; margin: auto; border-top-color: white;"></span>
+                        </button>
+                    </form>
+                    <div id="generated-prompt-container" class="mt-6 hidden">
+                        <p id="generated-prompt-text" class="p-4 bg-slate-100 rounded-lg text-slate-800 font-semibold"></p>
+                        <div class="flex gap-3 mt-3">
+                            <button id="ask-generated-prompt-btn" class="btn flex-1">اسأل المساعد الذكي</button>
+                            <button id="copy-generated-prompt-btn" class="btn !bg-slate-500 hover:!bg-slate-600 flex-1">نسخ السؤال</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Curriculum Section -->
+            <div id="curriculum-section" class="tab-content" role="tabpanel">
+                 <div class="grid md:grid-cols-3 gap-6">
+                     <aside id="curriculum-sidebar" class="md:col-span-1 card !p-4 h-fit"></aside>
+                     <div id="curriculum-content" class="md:col-span-2 card">
+                         <p class="text-center text-slate-500">اختر صفًا من القائمة لعرض المنهج الدراسي.</p>
+                     </div>
+                 </div>
+            </div>
+
+            <!-- Tests Section -->
+            <div id="tests-section" class="tab-content" role="tabpanel">
+                <div id="test-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                <div id="test-view" class="hidden card"></div>
+            </div>
+            
+            <!-- Online Competition Section -->
+            <div id="online-competition-section" class="tab-content" role="tabpanel">
+                 <div class="card max-w-md mx-auto">
+                     <h3 class="text-2xl font-bold mb-4 text-center">مسابقات أونلاين</h3>
+                     <p class="text-slate-600 text-center mb-6">تنافس مع أصدقائك في اختبارات ممتعة وتحديات مباشرة!</p>
+                     <div class="flex flex-col gap-4">
+                        <button id="create-room-btn" class="btn w-full !text-lg !py-3 !bg-green-600 hover:!bg-green-700">إنشاء غرفة جديدة</button>
+                        <button id="join-room-btn" class="btn w-full !text-lg !py-3 !bg-orange-500 hover:!bg-orange-600">الانضمام لغرفة بكود</button>
+                     </div>
+                </div>
+            </div>
+
+            <!-- Leaderboard Section -->
+            <div id="leaderboard-section" class="tab-content" role="tabpanel">
+                <h2 class="text-3xl font-extrabold text-center mb-6 text-blue-800">🏆 لوحة الشرف 🏆</h2>
+                <div id="leaderboard-content"></div>
+            </div>
+            
+            <!-- Profile Section -->
+            <div id="profile-section" class="tab-content" role="tabpanel">
+                <h2 class="text-3xl font-extrabold text-center mb-6 text-blue-800">ملفي الشخصي</h2>
+                <div class="card max-w-md mx-auto">
+                    <p class="text-xl mb-2">الاسم: <span class="font-bold" id="profile-name"></span></p>
+                    <p class="text-xl mb-4">الصف: <span class="font-bold" id="profile-grade"></span></p>
+                    <button id="logout-btn" class="btn !bg-red-500 hover:!bg-red-600 w-full mt-6">تسجيل الخروج</button>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button data-target="ai-section" class="tab-btn" role="tab" aria-selected="true" aria-controls="ai-section">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
+                <span>المساعد الذكي</span>
+            </button>
+            <button data-target="prompt-generator-section" class="tab-btn" role="tab" aria-selected="false" aria-controls="prompt-generator-section">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                </svg>
+                <span>مولد الأسئلة</span>
+            </button>
+            <button data-target="curriculum-section" class="tab-btn" role="tab" aria-selected="false" aria-controls="curriculum-section">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                <span>المنهج</span>
+            </button>
+            <button data-target="tests-section" class="tab-btn" role="tab" aria-selected="false" aria-controls="tests-section">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.5L15.232 5.232z" />
+                </svg>
+                <span>اختبارات فردية</span>
+            </button>
+             <button data-target="online-competition-section" class="tab-btn" role="tab" aria-selected="false" aria-controls="online-competition-section">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                <span>مسابقات أونلاين</span>
+            </button>
+            <button data-target="leaderboard-section" class="tab-btn" role="tab" aria-selected="false" aria-controls="leaderboard-section">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-1" viewBox="0 0 20 20" fill="currentColor"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"></path></svg>
+                 <span>لوحة الشرف</span>
+            </button>
+             <button data-target="profile-section" class="tab-btn" role="tab" aria-selected="false" aria-controls="profile-section">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-1" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-5.5-2.5a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0zM10 12a5.99 5.99 0 00-4.793 2.39A6.483 6.483 0 0010 16.5a6.483 6.483 0 004.793-2.11A5.99 5.99 0 0010 12z" clip-rule="evenodd" /></svg>
+                <span>ملفي</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Modals -->
+    <div id="camera-modal" class="modal-overlay">
+        <div class="bg-white p-4 rounded-lg shadow-xl w-full max-w-lg relative">
+            <h3 class="text-xl font-bold mb-4">التقط صورة لسؤالك</h3>
+            <video id="camera-view" autoplay playsinline class="w-full h-auto bg-slate-200 rounded-md"></video>
+            <canvas id="capture-canvas" class="hidden"></canvas>
+            <div class="flex justify-center mt-4 gap-4">
+                <button id="capture-btn" class="btn">التقاط</button>
+                <button id="close-camera-modal-btn" class="btn !bg-slate-500 hover:!bg-slate-600">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="achievement-certificate-modal" class="modal-overlay">
+        <div class="bg-white p-2 rounded-lg shadow-xl w-full max-w-3xl">
+            <div id="achievement-certificate-content" class="certificate certificate-achievement text-center relative overflow-hidden">
+                <!-- Decorative SVG watermark in the background -->
+                <svg class="absolute -top-10 -right-10 w-48 h-48 text-yellow-500 opacity-10" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M11.3,2.05c-0.14-0.4-0.54-0.65-0.95-0.65s-0.81,0.25-0.95,0.65L8.33,5.34L4.85,5.62C4.4,5.66,4.04,5.98,3.93,6.42 c-0.11,0.44,0.09,0.9,0.47,1.14l2.6,2.3L6.1,13.6c-0.08,0.44,0.09,0.9,0.46,1.16c0.37,0.26,0.86,0.23,1.2-0.08L10,13.08l2.25,1.6 c0.34,0.3,0.83,0.34,1.2,0.08c0.37-0.26,0.54-0.72,0.46-1.16l-0.9-3.72l2.6-2.3c0.38-0.24,0.58-0.7,0.47-1.14 c-0.11-0.44-0.47-0.76-0.92-0.8l-3.48-0.28L11.3,2.05z M10,15c-2.76,0-5-2.24-5-5s2.24-5,5-5s5,2.24,5,5S12.76,15,10,15z" clip-rule="evenodd" /></svg>
+                <div class="relative z-10">
+                    <h2 class="text-5xl font-black text-amber-700 tracking-wider">🏆 شهادة تفوق 🏆</h2>
+                    <p class="text-lg my-8 text-amber-800">تهانينا الحارة للطالب/ة المتميز/ة:</p>
+                    <p id="achievement-certificate-name" class="text-4xl font-bold my-4 border-b-2 border-amber-400 pb-2 inline-block px-8"></p>
+                    <p class="text-lg my-6 text-amber-800">بالصف: <span id="achievement-certificate-grade" class="font-semibold"></span></p>
+                    <p class="mt-8 max-w-2xl mx-auto text-amber-700">لتحقيقه/ها العلامة الكاملة (100%) في اختبار:</p>
+                    <p id="achievement-certificate-test" class="text-2xl font-bold my-2 text-amber-900"></p>
+                    <div class="mt-16 flex justify-between items-center">
+                        <div class="text-center">
+                            <p class="font-bold text-lg">أ. محمود النجار</p>
+                            <p class="border-t-2 border-slate-400 pt-1 mt-1 text-sm">المشرف العام</p>
+                        </div>
+                        <div class="text-center">
+                             <p>التاريخ:</p>
+                             <p id="achievement-certificate-date" class="font-semibold"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-center mt-4 p-4 gap-4">
+                <button id="download-achievement-certificate-btn" class="btn !bg-yellow-600 hover:!bg-yellow-700">تحميل الشهادة</button>
+                <button id="close-achievement-certificate-modal-btn" class="btn !bg-slate-500 hover:!bg-slate-600">إغلاق</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="generic-modal" class="modal-overlay">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-2xl max-h-[80vh] flex flex-col">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="generic-modal-title" class="text-2xl font-bold text-blue-800"></h3>
+                <button id="generic-modal-close-btn" class="text-slate-500 hover:text-slate-800 text-3xl leading-none">&times;</button>
+            </div>
+            <div id="generic-modal-content" class="prose max-w-none overflow-y-auto pr-2"></div>
+            <div class="mt-4 pt-4 border-t text-left">
+                <button id="generic-modal-tts-btn" class="btn !bg-green-600 hover:!bg-green-700">استمع للشرح</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Competition Modals -->
+    <div id="competition-select-test-modal" class="modal-overlay">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-2xl font-bold text-blue-800">اختر اختبارًا للمنافسة</h3>
+                <button id="close-competition-select-test-modal-btn" class="text-slate-500 hover:text-slate-800 text-3xl leading-none">&times;</button>
+            </div>
+            <div id="competition-test-list" class="overflow-y-auto space-y-2"></div>
+        </div>
+    </div>
+
+    <div id="competition-room-modal" class="modal-overlay">
+         <div class="bg-white p-6 rounded-lg shadow-xl text-center w-full max-w-md">
+            <h3 class="text-2xl font-bold mb-4">غرفة المسابقة</h3>
+            <p>شارك هذا الكود مع أصدقائك:</p>
+            <div class="my-4 p-2 bg-slate-200 rounded text-center">
+                <p id="room-code-display" class="text-4xl font-mono tracking-widest"></p>
+            </div>
+            <h4 class="font-bold mt-6 mb-2">المشاركون:</h4>
+            <ul id="participant-list" class="space-y-2 mb-6"></ul>
+            <div id="competition-room-actions">
+                <button id="start-competition-btn" class="btn w-full !bg-green-600 hover:!bg-green-700 hidden">ابدأ المسابقة!</button>
+                <p id="waiting-for-host-msg" class="text-slate-500 hidden">في انتظار مؤسس الغرفة لبدء الاختبار...</p>
+            </div>
+            <button id="leave-room-btn" class="btn !bg-red-500 hover:!bg-red-600 w-full mt-4">مغادرة الغرفة</button>
+        </div>
+    </div>
+
+    <div id="join-room-modal" class="modal-overlay">
+        <form id="join-room-form" class="bg-white p-6 rounded-lg shadow-xl text-center">
+            <h3 class="text-2xl font-bold mb-4">الانضمام لغرفة</h3>
+            <input id="join-code-input" type="text" placeholder="أدخل كود الغرفة" class="w-full text-center p-2 border rounded mb-4 font-mono text-xl tracking-widest">
+            <div class="flex gap-4">
+                <button type="submit" class="btn flex-1">انضم</button>
+                <button id="cancel-join-btn" type="button" class="btn !bg-slate-500 flex-1">إلغاء</button>
+            </div>
+        </form>
+    </div>
+
+    <script type="module" src="/index.tsx"></script>
+</body>
+</html>

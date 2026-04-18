@@ -1,0 +1,7 @@
+{
+  "name": "elnagarelmofaker",
+  "description": "تطبيق تعليمي ذكي لمادة اللغة العربية، يساعد الطلاب على حل الأسئلة والتدريبات باستخدام الذكاء الاصطناعي.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
